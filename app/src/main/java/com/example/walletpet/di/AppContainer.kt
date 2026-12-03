@@ -3,10 +3,12 @@ package com.example.walletpet.di
 import android.content.Context
 import com.example.walletpet.data.local.AppDatabase
 import com.example.walletpet.data.remote.api.RetrofitClient
+import com.example.walletpet.data.repository.AuthRepositoryImpl
 import com.example.walletpet.data.repository.GastoRepositoryImpl
 import com.example.walletpet.data.repository.MascotaRepositoryImpl
 import com.example.walletpet.data.repository.MetaRepositoryImpl
 import com.example.walletpet.data.repository.TipoCambioRepositoryImpl
+import com.example.walletpet.domain.repository.AuthRepository
 import com.example.walletpet.domain.repository.GastoRepository
 import com.example.walletpet.domain.repository.MascotaRepository
 import com.example.walletpet.domain.repository.MetaRepository
@@ -32,6 +34,7 @@ object AppContainer {
     val mascotaRepository: MascotaRepository by lazy { MascotaRepositoryImpl(db.mascotaDao()) }
     val gastoRepository: GastoRepository by lazy { GastoRepositoryImpl(db.movimientoDao()) }
     val tipoCambioRepository: TipoCambioRepository by lazy { TipoCambioRepositoryImpl(RetrofitClient.api) }
+    val authRepository: AuthRepository by lazy { AuthRepositoryImpl(appContext, db.usuarioDao()) }
 
     val registrarAhorro: RegistrarAhorroUseCase by lazy {
         RegistrarAhorroUseCase(metaRepository, mascotaRepository)

@@ -36,6 +36,8 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun HomeScreen(
+    usuario: String,
+    onCerrarSesion: () -> Unit,
     onIrATienda: () -> Unit,
     onIrAMetas: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
@@ -43,6 +45,7 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var mostrarEstado by rememberSaveable { mutableStateOf(false) }
     var metaParaAhorro by remember { mutableStateOf<Meta?>(null) }
+    var confirmarSalir by remember { mutableStateOf(false) }
     val pager = rememberPagerState(pageCount = { state.metas.size })
 
     Box(Modifier.fillMaxSize().background(Durazno)) {
@@ -58,7 +61,8 @@ fun HomeScreen(
 
         Column(Modifier.fillMaxSize().espacioBarraInferior()) {
             BarraSuperior(state.barra)
-            Spacer(Modifier.height(10.dp))
+            FilaUsuario(usuario, onSalir = { confirmarSalir = true })
+            Spacer(Modifier.height(6.dp))
 
             when {
                 mostrarEstado -> PanelEstado(
@@ -100,8 +104,8 @@ fun HomeScreen(
                     mood = state.mood,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .fillMaxHeight(0.84f)
-                        .fillMaxWidth(0.9f)
+                        .fillMaxHeight(0.65f)
+                        .fillMaxWidth(0.7f)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
@@ -125,6 +129,53 @@ fun HomeScreen(
     }
 
     DialogosHome(state.dialogo, viewModel, onIrATienda)
+
+    if (confirmarSalir) {
+        DialogoWallet({ confirmarSalir = false }) {
+            TituloDialogo("¿Cerrar sesión?")
+            Spacer(Modifier.height(10.dp))
+            TextoDialogo("Tu gatito te esperará aquí. Tus metas y ahorros se quedan guardados.")
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BotonClaro("Cancelar", { confirmarSalir = false }, Modifier.weight(1f))
+                BotonOliva("Cerrar sesión", {
+                    confirmarSalir = false
+                    onCerrarSesion()
+                }, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** "Hola, usuario" y el botón para cerrar sesión, debajo de la barra de nivel. */
+@Composable
+private fun FilaUsuario(usuario: String, onSalir: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            "Hola, $usuario 🐾",
+            modifier = Modifier.weight(1f),
+            color = OlivaOscuro,
+            fontFamily = FuenteTitulo,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            "Cerrar sesión",
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .background(CremaPill)
+                .border(1.dp, BordeTan, RoundedCornerShape(50))
+                .clickable { onSalir() }
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            color = Naranja,
+            fontSize = 12.sp
+        )
+    }
 }
 
 @Composable
