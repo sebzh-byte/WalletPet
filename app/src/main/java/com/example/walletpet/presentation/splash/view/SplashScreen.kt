@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,12 +21,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.walletpet.R
+import com.example.walletpet.core.common.rememberVersionApp
 import com.example.walletpet.core.ui.theme.VerdeSplash1
 import com.example.walletpet.core.ui.theme.VerdeSplash2
 import kotlinx.coroutines.delay
 
 @Composable
 fun SplashScreen(onTermina: () -> Unit) {
+    val version = rememberVersionApp()
     // Espera 2 segundos y avisa que ya terminó
     LaunchedEffect(Unit) {
         delay(2000)
@@ -43,5 +47,12 @@ fun SplashScreen(onTermina: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             Text("WALLET PET", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
+        // Versionado: se lee solo de build.gradle.kts
+        Text(
+            "Versión $version",
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 24.dp),
+            color = Color.White,
+            fontSize = 14.sp
+        )
     }
 }

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.walletpet.R
+import com.example.walletpet.core.common.rememberVersionApp
 import com.example.walletpet.core.ui.components.*
 import com.example.walletpet.core.ui.theme.*
 import com.example.walletpet.domain.model.Meta
@@ -151,6 +152,7 @@ fun HomeScreen(
 /** "Hola, usuario" y el botón para cerrar sesión, debajo de la barra de nivel. */
 @Composable
 private fun FilaUsuario(usuario: String, onSalir: () -> Unit) {
+    val version = rememberVersionApp()
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -165,6 +167,9 @@ private fun FilaUsuario(usuario: String, onSalir: () -> Unit) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        // Versionado: se lee solo de build.gradle.kts
+        Text("v$version", color = OlivaOscuro, fontSize = 11.sp)
+        Spacer(Modifier.width(8.dp))
         Text(
             "Cerrar sesión",
             modifier = Modifier

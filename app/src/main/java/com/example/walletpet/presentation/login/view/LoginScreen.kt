@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.walletpet.R
+import com.example.walletpet.core.common.rememberVersionApp
 import com.example.walletpet.core.ui.components.BotonOliva
 import com.example.walletpet.core.ui.components.Chip
 import com.example.walletpet.core.ui.theme.*
@@ -43,6 +44,7 @@ fun LoginScreen(viewModel: LoginViewModel = viewModel(factory = LoginViewModel.F
     var usuario by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var confirmar by rememberSaveable { mutableStateOf("") }
+    val version = rememberVersionApp()
 
     Box(
         Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(VerdeSplash1, Crema))),
@@ -124,6 +126,9 @@ fun LoginScreen(viewModel: LoginViewModel = viewModel(factory = LoginViewModel.F
                     fontSize = 13.sp
                 )
             }
+            Spacer(Modifier.height(16.dp))
+            // Versionado: se lee solo de build.gradle.kts
+            Text("WalletPet v$version", color = OlivaOscuro, fontSize = 12.sp)
         }
     }
 }
