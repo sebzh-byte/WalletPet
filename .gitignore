@@ -13,3 +13,14 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Configuración local de Android Studio
+/.idea/
+.kotlin/
+
+# Firma digital y binarios (nunca se suben)
+*.jks
+*.keystore
+/app/release/
+*.apk
+*.aab
