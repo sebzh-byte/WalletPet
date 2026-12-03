@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.inicio
+package com.example.walletpet.presentation.inicio.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider

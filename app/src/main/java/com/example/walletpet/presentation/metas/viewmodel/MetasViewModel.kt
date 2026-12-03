@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.metas
+package com.example.walletpet.presentation.metas.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -27,28 +27,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
-
-data class MetasUiState(
-    val cargando: Boolean = true,
-    val barra: EstadoBarra = EstadoBarra(),
-    val metas: List<Meta> = emptyList(),
-    val tipoCambio: UiState<TipoCambio> = UiState.Loading,
-    val monedaDestino: String = "USD",
-    val mensaje: MensajeMetas? = null
-) {
-    val totalAhorrado: Double get() = metas.sumOf { it.ahorrado }
-    val tasa: Double?
-        get() = when (val t = tipoCambio) {
-            is UiState.Success -> t.data.tasa
-            else -> null
-        }
-}
-
-sealed interface MensajeMetas {
-    data object MetaCreada : MensajeMetas
-    data class AhorroGuardado(val monedas: Int, val subioNivel: Boolean, val nivel: Int) : MensajeMetas
-    data class MetaEliminada(val nombre: String) : MensajeMetas
-}
 
 class MetasViewModel(
     private val metaRepository: MetaRepository,

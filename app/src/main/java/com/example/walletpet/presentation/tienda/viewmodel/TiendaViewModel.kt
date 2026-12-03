@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.tienda
+package com.example.walletpet.presentation.tienda.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -17,19 +17,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
-data class ProductoUi(
-    val producto: Producto,
-    val bloqueado: Boolean,   // falta nivel
-    val loTiene: Boolean      // ya se compró (no aplica a las croquetas)
-)
-
-data class TiendaUiState(
-    val barra: EstadoBarra = EstadoBarra(),
-    val productos: List<ProductoUi> = emptyList(),
-    val croquetas: Int = 0,
-    val resultado: ResultadoCompra? = null
-)
 
 class TiendaViewModel(private val repository: MascotaRepository) : ViewModel() {
 

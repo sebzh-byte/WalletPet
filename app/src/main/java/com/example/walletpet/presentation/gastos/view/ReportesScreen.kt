@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.gastos
+package com.example.walletpet.presentation.gastos.view
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -28,6 +28,7 @@ import com.example.walletpet.core.ui.components.*
 import com.example.walletpet.core.ui.theme.*
 import com.example.walletpet.domain.model.ReporteMensual
 import com.example.walletpet.domain.model.pesosConCentavos
+import com.example.walletpet.presentation.gastos.viewmodel.*
 
 // Lista de reportes (uno por mes, armados con los datos de Room)
 @Composable

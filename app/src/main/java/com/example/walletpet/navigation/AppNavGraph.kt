@@ -25,16 +25,16 @@ import androidx.navigation.navArgument
 import com.example.walletpet.core.ui.components.BarraInferior
 import com.example.walletpet.core.ui.theme.Crema
 import com.example.walletpet.core.ui.theme.FuenteTexto
-import com.example.walletpet.presentation.auth.AuthGate
-import com.example.walletpet.presentation.gastos.GastosScreen
-import com.example.walletpet.presentation.gastos.ReporteDetalleScreen
-import com.example.walletpet.presentation.gastos.ReportesScreen
-import com.example.walletpet.presentation.inicio.HomeScreen
-import com.example.walletpet.presentation.login.LoginScreen
-import com.example.walletpet.presentation.login.SesionViewModel
-import com.example.walletpet.presentation.metas.MetasScreen
-import com.example.walletpet.presentation.splash.SplashScreen
-import com.example.walletpet.presentation.tienda.TiendaScreen
+import com.example.walletpet.presentation.auth.view.AuthGate
+import com.example.walletpet.presentation.gastos.view.GastosScreen
+import com.example.walletpet.presentation.gastos.view.ReporteDetalleScreen
+import com.example.walletpet.presentation.gastos.view.ReportesScreen
+import com.example.walletpet.presentation.inicio.view.HomeScreen
+import com.example.walletpet.presentation.login.view.LoginScreen
+import com.example.walletpet.presentation.login.viewmodel.SesionViewModel
+import com.example.walletpet.presentation.metas.view.MetasScreen
+import com.example.walletpet.presentation.splash.view.SplashScreen
+import com.example.walletpet.presentation.tienda.view.TiendaScreen
 
 /**
  * Punto de entrada de la interfaz:

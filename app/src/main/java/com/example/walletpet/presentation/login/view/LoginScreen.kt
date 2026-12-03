@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.login
+package com.example.walletpet.presentation.login.view
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -35,6 +35,7 @@ import com.example.walletpet.R
 import com.example.walletpet.core.ui.components.BotonOliva
 import com.example.walletpet.core.ui.components.Chip
 import com.example.walletpet.core.ui.theme.*
+import com.example.walletpet.presentation.login.viewmodel.*
 
 @Composable
 fun LoginScreen(viewModel: LoginViewModel = viewModel(factory = LoginViewModel.Factory)) {

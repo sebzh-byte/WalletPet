@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.metas
+package com.example.walletpet.presentation.metas.view
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -33,6 +33,7 @@ import com.example.walletpet.domain.model.Meta
 import com.example.walletpet.domain.model.TipoCambio
 import com.example.walletpet.domain.model.pesos
 import com.example.walletpet.domain.model.pesosConCentavos
+import com.example.walletpet.presentation.metas.viewmodel.*
 
 @Composable
 fun MetasScreen(viewModel: MetasViewModel = viewModel(factory = MetasViewModel.Factory)) {

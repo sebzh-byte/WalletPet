@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.inicio
+package com.example.walletpet.presentation.inicio.viewmodel
 
 import com.example.walletpet.core.ui.components.EstadoBarra
 import com.example.walletpet.domain.model.Meta

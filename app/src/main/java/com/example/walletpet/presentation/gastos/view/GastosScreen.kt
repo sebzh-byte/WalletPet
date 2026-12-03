@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.gastos
+package com.example.walletpet.presentation.gastos.view
 
 import android.widget.Toast
 import androidx.compose.foundation.Image
@@ -36,6 +36,7 @@ import com.example.walletpet.domain.model.pesos
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.example.walletpet.presentation.gastos.viewmodel.*
 
 @Composable
 fun GastosScreen(

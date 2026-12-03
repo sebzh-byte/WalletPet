@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.auth
+package com.example.walletpet.presentation.auth.view
 
 import android.content.Context
 import android.content.ContextWrapper
@@ -25,6 +25,7 @@ import com.example.walletpet.R
 import com.example.walletpet.core.ui.components.BotonOliva
 import com.example.walletpet.core.ui.theme.*
 import com.example.walletpet.integration.biometria.BiometricAuth
+import com.example.walletpet.presentation.auth.viewmodel.*
 
 /**
  * Envuelve la app: solo muestra el contenido después de la huella / PIN.

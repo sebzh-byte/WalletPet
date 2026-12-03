@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.login
+package com.example.walletpet.presentation.login.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -13,12 +13,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-data class LoginUiState(
-    val modoRegistro: Boolean = false,   // false = Iniciar sesión, true = Crear cuenta
-    val cargando: Boolean = false,
-    val error: String? = null
-)
 
 class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
 

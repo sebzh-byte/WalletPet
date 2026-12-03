@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.tienda
+package com.example.walletpet.presentation.tienda.view
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -60,6 +60,7 @@ import com.example.walletpet.domain.model.Catalogo
 import com.example.walletpet.domain.model.Producto
 import com.example.walletpet.domain.model.ReglasMascota
 import com.example.walletpet.domain.model.ResultadoCompra
+import com.example.walletpet.presentation.tienda.viewmodel.*
 
 // Busca la imagen de cada producto. Si no tiene, muestra su emoji.
 @Composable

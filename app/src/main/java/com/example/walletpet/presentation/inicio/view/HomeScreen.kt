@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.inicio
+package com.example.walletpet.presentation.inicio.view
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -33,6 +33,7 @@ import com.example.walletpet.domain.model.Meta
 import com.example.walletpet.domain.model.ReglasMascota
 import com.example.walletpet.domain.model.pesos
 import kotlinx.coroutines.delay
+import com.example.walletpet.presentation.inicio.viewmodel.*
 
 @Composable
 fun HomeScreen(

@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.gastos
+package com.example.walletpet.presentation.gastos.viewmodel
 
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -32,22 +32,6 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
-data class GastosUiState(
-    val cargando: Boolean = true,
-    val barra: EstadoBarra = EstadoBarra(),
-    val gastosDelMes: List<Pair<String, Double>> = emptyList(),
-    val gastosTotales: List<Pair<String, Double>> = emptyList(),
-    val listaGastos: List<Movimiento> = emptyList(),      // cada gasto con su nombre (pestaña "Todo")
-    val reportes: List<ReporteMensual> = emptyList(),
-    val metas: List<Meta> = emptyList()
-)
-
-/** Cosas que pasan una sola vez (no son estado): abrir el PDF o un aviso. */
-sealed interface EventoGastos {
-    data class PdfListo(val uri: Uri) : EventoGastos
-    data class Mensaje(val texto: String) : EventoGastos
-}
 
 class GastosViewModel(
     private val gastoRepository: GastoRepository,

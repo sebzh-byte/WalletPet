@@ -1,4 +1,4 @@
-package com.example.walletpet.presentation.auth
+package com.example.walletpet.presentation.auth.viewmodel
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
