@@ -1,5 +1,6 @@
 package com.example.walletpet.presentation.inicio.viewmodel
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -17,6 +18,8 @@ import com.example.walletpet.domain.repository.MascotaRepository
 import com.example.walletpet.domain.repository.MetaRepository
 import com.example.walletpet.domain.usecase.RegistrarAhorroUseCase
 import com.example.walletpet.integration.audio.SonidoManager
+import com.example.walletpet.integration.respaldo.RespaldoData
+import com.example.walletpet.integration.respaldo.RespaldoManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +31,8 @@ class HomeViewModel(
     metaRepository: MetaRepository,
     private val mascotaRepository: MascotaRepository,
     private val registrarAhorroUseCase: RegistrarAhorroUseCase,
-    private val sonido: SonidoManager
+    private val sonido: SonidoManager,
+    private val respaldoManager: RespaldoManager
 ) : ViewModel() {
 
     private val dialogo = MutableStateFlow<DialogoHome?>(null)
@@ -102,6 +106,79 @@ class HomeViewModel(
         return null
     }
 
+    fun abrirMenuRespaldo() {
+        dialogo.value = DialogoHome.MenuRespaldo
+    }
+
+    fun exportarRespaldo(uri: Uri) {
+        viewModelScope.launch {
+            dialogo.value = null
+            respaldoManager.exportar(uri).fold(
+                onSuccess = {
+                    dialogo.value = DialogoHome.AvisoRespaldo(
+                        titulo = "Respaldo guardado",
+                        texto = "Tu respaldo local en JSON se guardó correctamente."
+                    )
+                },
+                onFailure = { error ->
+                    dialogo.value = DialogoHome.AvisoRespaldo(
+                        titulo = "No se pudo exportar",
+                        texto = error.message ?: "Ocurrió un error al guardar el respaldo."
+                    )
+                }
+            )
+        }
+    }
+
+    fun prevalidarRespaldo(uri: Uri) {
+        viewModelScope.launch {
+            dialogo.value = null
+            respaldoManager.leerYValidar(uri).fold(
+                onSuccess = { datos ->
+                    dialogo.value = DialogoHome.ConfirmarImportar(datos)
+                },
+                onFailure = { error ->
+                    dialogo.value = DialogoHome.AvisoRespaldo(
+                        titulo = "Respaldo inválido",
+                        texto = error.message ?: "No se pudo validar el archivo seleccionado."
+                    )
+                }
+            )
+        }
+    }
+
+    fun confirmarImportarRespaldo(datos: RespaldoData, usuarioActual: String) {
+        viewModelScope.launch {
+            dialogo.value = null
+            respaldoManager.restaurar(datos).fold(
+                onSuccess = {
+                    val normalizado = usuarioActual.trim().lowercase()
+                    val usuarioSigueVigente = datos.usuarios.any {
+                        it.usuario.trim().lowercase() == normalizado
+                    }
+                    dialogo.value = if (usuarioSigueVigente) {
+                        DialogoHome.AvisoRespaldo(
+                            titulo = "Respaldo restaurado",
+                            texto = "Tus metas, ahorros, movimientos, mascota, compras y cuentas se restauraron correctamente."
+                        )
+                    } else {
+                        DialogoHome.AvisoRespaldo(
+                            titulo = "Respaldo restaurado",
+                            texto = "Tus datos se restauraron, pero tu sesión actual ya no existe en el respaldo. Inicia sesión con una cuenta restaurada.",
+                            cerrarSesionAlAceptar = true
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    dialogo.value = DialogoHome.AvisoRespaldo(
+                        titulo = "No se pudo importar",
+                        texto = error.message ?: "Ocurrió un error al restaurar el respaldo."
+                    )
+                }
+            )
+        }
+    }
+
     fun cerrarDialogo() {
         dialogo.value = null
     }
@@ -113,7 +190,8 @@ class HomeViewModel(
                     AppContainer.metaRepository,
                     AppContainer.mascotaRepository,
                     AppContainer.registrarAhorro,
-                    AppContainer.sonidoManager
+                    AppContainer.sonidoManager,
+                    AppContainer.respaldoManager
                 )
             }
         }

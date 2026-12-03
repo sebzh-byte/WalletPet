@@ -3,6 +3,7 @@ package com.example.walletpet.presentation.inicio.viewmodel
 import com.example.walletpet.core.ui.components.EstadoBarra
 import com.example.walletpet.domain.model.Meta
 import com.example.walletpet.domain.model.PetMood
+import com.example.walletpet.integration.respaldo.RespaldoData
 
 data class HomeUiState(
     val cargando: Boolean = true,
@@ -30,4 +31,11 @@ sealed interface DialogoHome {
         val metaCumplida: String?
     ) : DialogoHome
     data class Mensaje(val texto: String) : DialogoHome
+    data object MenuRespaldo : DialogoHome
+    data class ConfirmarImportar(val datos: RespaldoData) : DialogoHome
+    data class AvisoRespaldo(
+        val titulo: String,
+        val texto: String,
+        val cerrarSesionAlAceptar: Boolean = false
+    ) : DialogoHome
 }

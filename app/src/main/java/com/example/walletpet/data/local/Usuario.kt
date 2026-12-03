@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 
@@ -27,4 +28,13 @@ interface UsuarioDao {
 
     @Insert
     suspend fun insertar(usuario: UsuarioEntity): Long
+
+    @Query("SELECT * FROM usuarios")
+    suspend fun obtenerTodos(): List<UsuarioEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertarTodos(usuarios: List<UsuarioEntity>)
+
+    @Query("DELETE FROM usuarios")
+    suspend fun eliminarTodos()
 }

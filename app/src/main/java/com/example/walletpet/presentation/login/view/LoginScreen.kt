@@ -1,5 +1,7 @@
 package com.example.walletpet.presentation.login.view
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,8 +35,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.walletpet.R
 import com.example.walletpet.core.common.rememberVersionApp
+import com.example.walletpet.core.ui.components.BotonClaro
 import com.example.walletpet.core.ui.components.BotonOliva
 import com.example.walletpet.core.ui.components.Chip
+import com.example.walletpet.core.ui.components.DialogoAviso
+import com.example.walletpet.core.ui.components.DialogoWallet
+import com.example.walletpet.core.ui.components.TextoDialogo
+import com.example.walletpet.core.ui.components.TituloDialogo
 import com.example.walletpet.core.ui.theme.*
 import com.example.walletpet.presentation.login.viewmodel.*
 
@@ -45,6 +52,11 @@ fun LoginScreen(viewModel: LoginViewModel = viewModel(factory = LoginViewModel.F
     var password by rememberSaveable { mutableStateOf("") }
     var confirmar by rememberSaveable { mutableStateOf("") }
     val version = rememberVersionApp()
+    val abrirRespaldoLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) viewModel.prevalidarRespaldo(uri)
+    }
 
     Box(
         Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(VerdeSplash1, Crema))),
@@ -126,10 +138,52 @@ fun LoginScreen(viewModel: LoginViewModel = viewModel(factory = LoginViewModel.F
                     fontSize = 13.sp
                 )
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
+            Text(
+                "¿Cambias de celular? Importar respaldo",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(CremaPill)
+                    .border(1.dp, BordeTan, RoundedCornerShape(50))
+                    .clickable(enabled = !state.cargando) {
+                        abrirRespaldoLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                    }
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                color = OlivaOscuro,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(14.dp))
             // Versionado: se lee solo de build.gradle.kts
             Text("WalletPet v$version", color = OlivaOscuro, fontSize = 12.sp)
         }
+    }
+
+    when (val dialogo = state.dialogoRespaldo) {
+        null -> Unit
+        is DialogoRespaldoLogin.ConfirmarImportar -> DialogoWallet(viewModel::cerrarDialogoRespaldo) {
+            TituloDialogo("¿Importar respaldo?")
+            Spacer(Modifier.height(10.dp))
+            TextoDialogo(
+                "Se reemplazarán todos los datos actuales: metas, ahorros, movimientos, mascota, compras y cuentas.",
+                centrado = false
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BotonClaro("Cancelar", viewModel::cerrarDialogoRespaldo, Modifier.weight(1f))
+                BotonOliva(
+                    "Importar",
+                    { viewModel.confirmarImportarRespaldo(dialogo.datos) },
+                    Modifier.weight(1f)
+                )
+            }
+        }
+        is DialogoRespaldoLogin.Aviso -> DialogoAviso(
+            titulo = dialogo.titulo,
+            texto = dialogo.texto,
+            onCerrar = viewModel::cerrarDialogoRespaldo
+        )
     }
 }
 
