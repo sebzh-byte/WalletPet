@@ -1,5 +1,7 @@
 package com.example.walletpet.presentation.inicio.view
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,6 +51,16 @@ fun HomeScreen(
     var metaParaAhorro by remember { mutableStateOf<Meta?>(null) }
     var confirmarSalir by remember { mutableStateOf(false) }
     val pager = rememberPagerState(pageCount = { state.metas.size })
+    val crearRespaldoLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) viewModel.exportarRespaldo(uri)
+    }
+    val abrirRespaldoLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) viewModel.prevalidarRespaldo(uri)
+    }
 
     Box(Modifier.fillMaxSize().background(Durazno)) {
         // Fondo del cuarto (cambia cuando se abre el panel de comida)
@@ -63,7 +75,11 @@ fun HomeScreen(
 
         Column(Modifier.fillMaxSize().espacioBarraInferior()) {
             BarraSuperior(state.barra)
-            FilaUsuario(usuario, onSalir = { confirmarSalir = true })
+            FilaUsuario(
+                usuario = usuario,
+                onRespaldo = viewModel::abrirMenuRespaldo,
+                onSalir = { confirmarSalir = true }
+            )
             Spacer(Modifier.height(6.dp))
 
             when {
@@ -130,7 +146,21 @@ fun HomeScreen(
         )
     }
 
-    DialogosHome(state.dialogo, viewModel, onIrATienda)
+    DialogosHome(
+        dialogo = state.dialogo,
+        usuario = usuario,
+        viewModel = viewModel,
+        onIrATienda = onIrATienda,
+        onCerrarSesion = onCerrarSesion,
+        onExportar = {
+            viewModel.cerrarDialogo()
+            crearRespaldoLauncher.launch("walletpet-respaldo.json")
+        },
+        onImportar = {
+            viewModel.cerrarDialogo()
+            abrirRespaldoLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+        }
+    )
 
     if (confirmarSalir) {
         DialogoWallet({ confirmarSalir = false }) {
@@ -149,9 +179,9 @@ fun HomeScreen(
     }
 }
 
-/** "Hola, usuario" y el botón para cerrar sesión, debajo de la barra de nivel. */
+/** "Hola, usuario", acceso a respaldo y botón para cerrar sesión, debajo de la barra de nivel. */
 @Composable
-private fun FilaUsuario(usuario: String, onSalir: () -> Unit) {
+private fun FilaUsuario(usuario: String, onRespaldo: () -> Unit, onSalir: () -> Unit) {
     val version = rememberVersionApp()
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp),
@@ -169,7 +199,19 @@ private fun FilaUsuario(usuario: String, onSalir: () -> Unit) {
         )
         // Versionado: se lee solo de build.gradle.kts
         Text("v$version", color = OlivaOscuro, fontSize = 11.sp)
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            "Respaldo",
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .background(CremaPill)
+                .border(1.dp, BordeTan, RoundedCornerShape(50))
+                .clickable { onRespaldo() }
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            color = OlivaOscuro,
+            fontSize = 12.sp
+        )
+        Spacer(Modifier.width(6.dp))
         Text(
             "Cerrar sesión",
             modifier = Modifier
@@ -177,7 +219,7 @@ private fun FilaUsuario(usuario: String, onSalir: () -> Unit) {
                 .background(CremaPill)
                 .border(1.dp, BordeTan, RoundedCornerShape(50))
                 .clickable { onSalir() }
-                .padding(horizontal = 12.dp, vertical = 4.dp),
+                .padding(horizontal = 10.dp, vertical = 4.dp),
             color = Naranja,
             fontSize = 12.sp
         )
@@ -185,7 +227,15 @@ private fun FilaUsuario(usuario: String, onSalir: () -> Unit) {
 }
 
 @Composable
-private fun DialogosHome(dialogo: DialogoHome?, viewModel: HomeViewModel, onIrATienda: () -> Unit) {
+private fun DialogosHome(
+    dialogo: DialogoHome?,
+    usuario: String,
+    viewModel: HomeViewModel,
+    onIrATienda: () -> Unit,
+    onCerrarSesion: () -> Unit,
+    onExportar: () -> Unit,
+    onImportar: () -> Unit
+) {
     val cerrar = viewModel::cerrarDialogo
     when (dialogo) {
         null -> Unit
@@ -247,6 +297,40 @@ private fun DialogosHome(dialogo: DialogoHome?, viewModel: HomeViewModel, onIrAT
             }
             DialogoWallet(cerrar) { TextoDialogo(dialogo.texto, centrado = false) }
         }
+        DialogoHome.MenuRespaldo -> DialogoWallet(cerrar) {
+            TituloDialogo("Respaldo local")
+            Spacer(Modifier.height(10.dp))
+            TextoDialogo("Guarda una copia JSON de tus datos o restaura un respaldo anterior.")
+            Spacer(Modifier.height(16.dp))
+            BotonOliva("Exportar respaldo", onExportar, Modifier.fillMaxWidth())
+            Spacer(Modifier.height(8.dp))
+            BotonClaro("Importar respaldo", onImportar, Modifier.fillMaxWidth())
+        }
+        is DialogoHome.ConfirmarImportar -> DialogoWallet(cerrar) {
+            TituloDialogo("¿Importar respaldo?")
+            Spacer(Modifier.height(10.dp))
+            TextoDialogo(
+                "Se reemplazarán todos los datos actuales: metas, ahorros, movimientos, mascota, compras y cuentas.",
+                centrado = false
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BotonClaro("Cancelar", cerrar, Modifier.weight(1f))
+                BotonOliva(
+                    "Importar",
+                    { viewModel.confirmarImportarRespaldo(dialogo.datos, usuario) },
+                    Modifier.weight(1f)
+                )
+            }
+        }
+        is DialogoHome.AvisoRespaldo -> DialogoAviso(
+            titulo = dialogo.titulo,
+            texto = dialogo.texto,
+            onCerrar = {
+                cerrar()
+                if (dialogo.cerrarSesionAlAceptar) onCerrarSesion()
+            }
+        )
     }
 }
 

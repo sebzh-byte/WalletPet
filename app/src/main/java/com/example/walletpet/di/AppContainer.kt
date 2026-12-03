@@ -16,6 +16,7 @@ import com.example.walletpet.domain.repository.TipoCambioRepository
 import com.example.walletpet.domain.usecase.RegistrarAhorroUseCase
 import com.example.walletpet.integration.audio.SonidoManager
 import com.example.walletpet.integration.pdf.PdfReporter
+import com.example.walletpet.integration.respaldo.RespaldoManager
 
 /**
  * Inyección de dependencias manual: el ÚNICO lugar donde se crean la base de datos,
@@ -42,4 +43,5 @@ object AppContainer {
 
     val sonidoManager: SonidoManager by lazy { SonidoManager(appContext) }
     val pdfReporter: PdfReporter by lazy { PdfReporter(appContext) }
+    val respaldoManager: RespaldoManager by lazy { RespaldoManager(appContext, db) }
 }

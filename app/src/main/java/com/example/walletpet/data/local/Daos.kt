@@ -28,6 +28,15 @@ interface MetaDao {
 
     @Query("DELETE FROM metas WHERE id = :id")
     suspend fun eliminar(id: Long)
+
+    @Query("SELECT * FROM metas")
+    suspend fun obtenerTodas(): List<MetaEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertarTodas(metas: List<MetaEntity>)
+
+    @Query("DELETE FROM metas")
+    suspend fun eliminarTodas()
 }
 
 @Dao
@@ -43,6 +52,15 @@ interface AhorroDao {
         """
     )
     fun observarConMeta(): Flow<List<AhorroConMeta>>
+
+    @Query("SELECT * FROM ahorros")
+    suspend fun obtenerTodos(): List<AhorroEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertarTodos(ahorros: List<AhorroEntity>)
+
+    @Query("DELETE FROM ahorros")
+    suspend fun eliminarTodos()
 }
 
 @Dao
@@ -55,6 +73,15 @@ interface MovimientoDao {
 
     @Query("DELETE FROM movimientos WHERE id = :id")
     suspend fun eliminar(id: Long)
+
+    @Query("SELECT * FROM movimientos")
+    suspend fun obtenerTodos(): List<MovimientoEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertarTodos(movimientos: List<MovimientoEntity>)
+
+    @Query("DELETE FROM movimientos")
+    suspend fun eliminarTodos()
 }
 
 @Dao
@@ -68,6 +95,9 @@ interface MascotaDao {
     @Upsert
     suspend fun guardar(mascota: MascotaEntity)
 
+    @Query("DELETE FROM mascota")
+    suspend fun eliminarMascota()
+
     @Query("SELECT nombre FROM compras")
     fun observarCompras(): Flow<List<String>>
 
@@ -76,4 +106,13 @@ interface MascotaDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertarCompra(compra: CompraEntity)
+
+    @Query("SELECT * FROM compras")
+    suspend fun obtenerTodasCompras(): List<CompraEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertarTodasCompras(compras: List<CompraEntity>)
+
+    @Query("DELETE FROM compras")
+    suspend fun eliminarTodasCompras()
 }
