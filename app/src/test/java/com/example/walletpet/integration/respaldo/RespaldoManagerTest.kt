@@ -158,4 +158,31 @@ class RespaldoManagerTest {
         val resultado = RespaldoManager.deserializarYValidar(json)
         assertTrue(resultado.isFailure)
     }
+
+    @Test
+    fun `acepta respaldo valido con mascota null y listas vacias`() {
+        val respaldoNuevo = RespaldoData(
+            versionEsquema = RespaldoManager.VERSION_ESQUEMA_ACTUAL,
+            generadoMillis = 1_700_000_000_000L,
+            metas = emptyList(),
+            ahorros = emptyList(),
+            movimientos = emptyList(),
+            mascota = null,
+            compras = emptyList(),
+            usuarios = emptyList()
+        )
+
+        val json = RespaldoManager.serializar(respaldoNuevo)
+        val resultado = RespaldoManager.deserializarYValidar(json)
+
+        assertTrue("Se esperaba éxito al deserializar respaldo de usuario nuevo", resultado.isSuccess)
+        val restaurado = resultado.getOrThrow()
+        assertEquals(respaldoNuevo, restaurado)
+        assertEquals(null, restaurado.mascota)
+        assertTrue(restaurado.metas.isEmpty())
+        assertTrue(restaurado.ahorros.isEmpty())
+        assertTrue(restaurado.movimientos.isEmpty())
+        assertTrue(restaurado.compras.isEmpty())
+        assertTrue(restaurado.usuarios.isEmpty())
+    }
 }
