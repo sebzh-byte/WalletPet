@@ -14,8 +14,8 @@ Proyecto integrador · Desarrollo de Aplicaciones Móviles · Universidad Polit�
 | Arquitectura | MVVM (Screen → ViewModel → UseCase/Repository → Room / Retrofit) |
 | Estado | `StateFlow` + `collectAsStateWithLifecycle` |
 | Navegación | Navigation Compose (rutas en `navigation/Routes.kt`) |
-| Persistencia local | Room (5 tablas) |
-| API externa | Retrofit + Gson → https://open.er-api.com (tipo de cambio, sin clave) |
+| Persistencia local | Room (6 tablas) |
+| API externa | Retrofit + Gson → https://open.er-api.com (tipo de cambio, sin clave). [Rates By Exchange Rate API](https://www.exchangerate-api.com) |
 | Dependencias | Contenedor manual `di/AppContainer.kt` |
 | Integraciones | Audio (MediaPlayer), PDF (PdfDocument + FileProvider), Biometría (BiometricPrompt) |
 | Imágenes / GIF | Coil |
@@ -28,14 +28,17 @@ Proyecto integrador · Desarrollo de Aplicaciones Móviles · Universidad Polit�
 
 ## Cómo ejecutar
 
-1. Abrir la carpeta `WalletPet` en Android Studio.
+1. Abrir en Android Studio la carpeta raíz del repositorio (la que tiene `settings.gradle.kts`).
 2. Esperar el *Gradle Sync* (descarga las librerías la primera vez).
 3. Elegir un emulador o teléfono y presionar **Run ▶**.
-4. Para el APK: **Build → Generate App Bundles or APKs → Generate APKs**. Queda en
-   `app/build/outputs/apk/debug/app-debug.apk`.
+4. APK y AAB firmados: **Build → Generate Signed App Bundle / APK**, variante **release**.
+   Quedan en `app/release/`. El KeyStore y sus contraseñas no se suben al repositorio.
 
 ## Funcionalidades
 
+- **Inicio de sesión:** crear cuenta e iniciar sesión con usuario y contraseña. La contraseña
+  se guarda como hash SHA-256 con sal, nunca en texto plano. Al reabrir la app con una sesión
+  guardada, se pide **huella o PIN**.
 - **Inicio:** el gato (grande) con su globo de texto según su humor. Arriba, un carrusel con
   tus metas: deslizas y registras ahorro en la meta que estás viendo. Si tocas al gato se
   abre su panel: barras de **hambre** y **ánimo**, porciones de croquetas y el botón
@@ -51,7 +54,6 @@ Proyecto integrador · Desarrollo de Aplicaciones Móviles · Universidad Polit�
 - **Gastos:** registrar gastos con nombre y monto (categoría opcional) e ingresos. "Mes" muestra el resumen por categoría y "Todo" cada gasto con su nombre, fecha y opción de borrarlo.
 - **Reportes:** uno por mes, generado con los datos guardados. Se descarga como **PDF**
   real, se puede abrir o compartir.
-- **Huella / PIN** al abrir la app.
 
 ### Humor del gato
 
@@ -65,8 +67,8 @@ Las reglas están en `domain/model/ReglasMascota.kt`:
 Para la demostración, cambiar `VELOCIDAD = 60.0` (una hora pasa en un minuto) y regresarlo
 a `1.0` antes de entregar.
 
-Los GIFs del gato se conectan en `core/ui/components/PetView.kt`: se ponen los archivos en
-`res/drawable` y se cambia solo el `when` de `imagen()`.
+Cada humor tiene su imagen (`gato_feliz`, `gato_normal`, `gato_hambre`, `gato_triste`), y
+`core/ui/components/PetView.kt` elige cuál mostrar.
 
 ## Estructura MVVM
 
@@ -77,7 +79,7 @@ com.example.walletpet
 ├── navigation/                Routes.kt (rutas) y AppNavGraph.kt (NavHost + barra inferior)
 ├── di/AppContainer.kt         Crea Room, Retrofit, repositorios y módulos del dispositivo
 ├── core/
-│   ├── common/                UiState (carga/éxito/vacío/error) y reloj
+│   ├── common/                UiState (carga/éxito/vacío/error), reloj y VersionApp
 │   └── ui/                    theme/ (colores del Figma) y components/ (botones, tarjetas, PetView)
 ├── domain/
 │   ├── model/                 Meta, Mascota, Producto, reglas del gato, validaciones
@@ -88,8 +90,10 @@ com.example.walletpet
 │   ├── remote/api, dto/       Retrofit: ApiService, RetrofitClient, TipoCambioDto
 │   └── repository/            Implementaciones que deciden qué fuente usar
 ├── integration/               audio/, pdf/, biometria/
-└── presentation/              Una carpeta por módulo: Screen + ViewModel + UiState
-    ├── inicio/  tienda/  metas/  gastos/  auth/  splash/
+└── presentation/              Una carpeta por módulo, cada una con:
+    │                            view/      → pantallas (Composables)
+    │                            viewmodel/ → ViewModel y su UiState
+    ├── inicio/  tienda/  metas/  gastos/  login/  auth/  splash/
 ```
 
 Flujo de datos (ejemplo con la API):
@@ -97,8 +101,9 @@ Flujo de datos (ejemplo con la API):
 `ApiService` (Retrofit) → el resultado vuelve como `UiState` en un `StateFlow` → la pantalla
 lo observa y se redibuja.
 
-Base de datos (`walletpet.db`): `metas`, `ahorros` (con llave foránea a metas),
-`movimientos`, `mascota` (una fila con monedas, nivel, comida y croquetas) y `compras`.
+Base de datos (`walletpet.db`, versión 3): `metas`, `ahorros` (con llave foránea a metas),
+`movimientos`, `mascota` (una fila con monedas, nivel, comida y croquetas), `compras` y
+`usuarios` (cuentas, con índice único por usuario).
 Todo se conserva al cerrar y abrir la app.
 
 ## Probar las integraciones
@@ -111,10 +116,19 @@ Todo se conserva al cerrar y abrir la app.
 
 ## Versionado
 
-Ramas `main` / `develop` / `feature/*`. Versión entregada: **v1.0.0** (`versionName` en
-`app/build.gradle.kts`).
+Ramas `main` / `develop` / `feature/*`, con Pull Request para integrar cada avance.
+
+| Campo | Valor |
+|---|---|
+| Versión entregada | **26.1.1** (etiqueta `v26.1.1`) |
+| `versionName` | `26.1.1` → año 26 · entrega 1 · cambio 1 |
+| `versionCode` | `3` |
+| `applicationId` | `com.brainrot.walletpet` |
+
+La versión se muestra dentro de la app: en el splash, en el inicio de sesión y junto al
+saludo en Inicio. Se lee sola de `app/build.gradle.kts`.
 
 ## Evidencias
 
-Agregar aquí capturas de: inicio con el gato, panel de comida, tienda, carrusel de metas,
-tipo de cambio, reporte PDF y pantalla de huella.
+Las capturas de funcionamiento, firma y verificación están en la carpeta `evidencias/`, y la
+documentación (manual técnico y reportes) en `docs/`.

@@ -11,11 +11,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.walletpet"
+        applicationId = "com.brainrot.walletpet"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "26.1.1"   // año 26 . entrega 1 . cambio 1
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
